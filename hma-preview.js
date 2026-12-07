@@ -1,0 +1,108 @@
+/* Static preview helper (GitHub / Vercel): car search, inventory tabs and filters from cars.json, currency display,
+   and honest messages for features that need the real website server (sign-up, sign-in, payments). */
+(function () {
+	var BASE = window.HMA_PREVIEW_BASE || './';
+	var START_QUERY = location.search; // read before the theme's scripts tidy the address bar
+	var carsP = null;
+	function cars() { return carsP || (carsP = window.fetch(BASE + 'cars.json').then(function (r) { return r.json(); })); }
+	function abs(u) { return /^https?:/.test(u) ? u : BASE + u; }
+	var realFetch = window.fetch.bind(window);
+	window.fetch = function (url, opts) {
+		var u = String(url && url.url || url);
+		if (u.indexOf('action=hma_search') === -1) {
+			if (/(^|\/)offline(\?|$)/.test(u)) { return Promise.resolve(new Response('{}', { status: 200, headers: { 'Content-Type': 'application/json' } })); }
+			return realFetch(url, opts);
+		}
+		var p = new URL(u, location.href).searchParams;
+		var words = (p.get('q') || '').toLowerCase().split(/\s+/).filter(Boolean);
+		var page = +p.get('page') || 1, per = +p.get('per') || 6;
+		var F = { mk: p.get('make'), md: p.get('model'), cond: p.get('cond'), year: p.get('year') }, loc = p.get('loc'), pmin = +p.get('pmin') || 0, pmax = +p.get('pmax') || 0;
+		return cars().then(function (list) {
+			var hits = list.filter(function (c) {
+				var t = (c.title + ' ' + c.make + ' ' + c.body).toLowerCase();
+				if (!words.every(function (w) { return t.indexOf(w) !== -1; })) { return false; }
+				for (var k in F) { if (F[k] && c[k] !== F[k]) { return false; } }
+				if (loc && (c.loc || '').indexOf(loc) === -1) { return false; }
+				if (pmin && !(c.usd >= pmin)) { return false; }
+				if (pmax && !(c.usd <= pmax)) { return false; }
+				return true;
+			});
+			var items = hits.slice((page - 1) * per, page * per).map(function (c) {
+				return { title: c.title, url: abs(c.url), img: c.img ? abs(c.img) : '', price: convert(c.price), meta: c.meta };
+			});
+			return new Response(JSON.stringify({ items: items, total: hits.length, more: page * per < hits.length }), { status: 200, headers: { 'Content-Type': 'application/json' } });
+		});
+	};
+	var X = window.XMLHttpRequest && window.XMLHttpRequest.prototype;
+	if (X) {
+		var open = X.open;
+		X.open = function (m, url) { if (/(^|\/)offline(\?|$)/.test(String(url))) { arguments[1] = BASE + 'cars.json'; } return open.apply(this, arguments); };
+	}
+	function rate() {
+		var m = document.cookie.match(/(?:^|; )stm_current_currency=([^;]*)/);
+		if (!m) { return null; }
+		var v = decodeURIComponent(m[1]), k = v.match(/^(.*?)-\s*([\d.]+)\s*$/);
+		if (!k) { return null; }
+		var r = parseFloat(k[2]);
+		return r && r !== 1 ? { sym: k[1].trim(), r: r } : null;
+	}
+	function convert(txt) {
+		var fx = rate();
+		if (!fx || !txt) { return txt; }
+		return String(txt).replace(/\$US\s?([\d,]+(?:\.\d+)?)/g, function (_, n) { return fx.sym + ' ' + Math.round(parseFloat(n.replace(/,/g, '')) * fx.r).toLocaleString('en-US'); });
+	}
+	document.addEventListener('DOMContentLoaded', function () {
+		if (!rate()) { return; }
+		var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, { acceptNode: function (n) { return /\$US/.test(n.nodeValue) ? 1 : 3; } });
+		var nodes = [], n;
+		while ((n = w.nextNode())) { nodes.push(n); }
+		nodes.forEach(function (t) { t.nodeValue = convert(t.nodeValue); });
+	});
+	/* Inventory page in the preview: filter the cars from cars.json (New / Used / body type / make / fuel / model / year / price),
+	   show every matching car, and light up the chosen tab. The real website does this on its server. */
+	document.addEventListener('DOMContentLoaded', function () {
+		var box = document.querySelector('.motors-elementor-inventory-search-results');
+		if (!box || !/inventory\/?(index\.html)?$/.test(location.pathname)) { return; }
+		var q = new URLSearchParams(START_QUERY);
+		var f = { cn: q.get('condition'), bd: q.get('body'), mk: q.get('make'), fu: q.get('fuel'), md: q.get('serie'), year: q.get('ca-year') };
+		var maxp = +q.get('max_price') || 0;
+		function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+		function has(v, want) { return Array.isArray(v) ? v.indexOf(want) !== -1 : v === want; }
+		cars().then(function (list) {
+			var hits = list.filter(function (c) {
+				if (f.cn && !has(c.cn || c.cond, f.cn)) { return false; }
+				if (f.bd && !has(c.bd, f.bd)) { return false; }
+				if (f.mk && c.mk !== f.mk) { return false; }
+				if (f.fu && !has(c.fu, f.fu)) { return false; }
+				if (f.md && c.md !== f.md) { return false; }
+				if (f.year && String(c.year) !== f.year) { return false; }
+				if (maxp && !(c.usd <= maxp)) { return false; }
+				return true;
+			});
+			box.innerHTML = '<div class="hma-pv-inv"><p class="hma-pv-inv__count"><b>' + hits.length + '</b> ' + (hits.length === 1 ? 'car matches' : 'cars match') + '</p>' +
+				(hits.length ? '<div class="hma-s__results is-grid hma-pv-inv__grid">' + hits.map(function (c) {
+					return '<a class="hma-s__item hma-cc" href="' + esc(abs(c.url)) + '">' + (c.img ? '<img src="' + esc(abs(c.img)) + '" alt="" loading="lazy">' : '<span class="hma-s__noimg"></span>') +
+						'<span class="hma-s__txt"><b>' + esc(c.title) + '</b><small>' + esc(c.meta) + '</small></span><span class="hma-cc__foot"><span class="hma-s__price">' + esc(convert(c.price)) + '</span><span class="hma-cc__btn">View Details</span></span></a>';
+				}).join('') + '</div>' : '<p class="hma-s__empty">No cars match this choice yet. <a href="' + esc(BASE) + 'inventory/">Show all cars</a></p>') + '</div>';
+			document.querySelectorAll('.stm_ajax_pagination, .stm-blog-pagination, .page-numbers, .stm-listing-pagination').forEach(function (e) { e.style.display = 'none'; });
+			document.querySelectorAll('.hma-inv-pills a, .hma-inv-chips a').forEach(function (a) {
+				var u = new URL(a.getAttribute('href'), location.href).searchParams, on;
+				if (u.get('condition')) { on = u.get('condition') === f.cn && !f.bd; } else if (u.get('body')) { on = u.get('body') === f.bd; } else { on = !f.cn && !f.bd && !f.mk && !f.fu && !f.md && !f.year && !maxp; }
+				a.classList.toggle('is-on', !!on); if (on) { a.setAttribute('aria-current', 'page'); } else { a.removeAttribute('aria-current'); }
+			});
+			document.querySelectorAll('h1,h2,h3,h4,span,div').forEach(function (e) { if (e.childNodes.length === 1 && e.firstChild.nodeType === 3 && /^\s*\d+\s+matches\s*$/i.test(e.textContent)) { e.textContent = hits.length + ' matches'; } });
+		});
+		var st = document.createElement('style');
+		st.textContent = '.hma-pv-inv__count{margin:0 0 14px;font-size:15px;color:#334155}.hma-pv-inv__grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}';
+		document.head.appendChild(st);
+	});
+	document.addEventListener('submit', function (e) {
+		var f = e.target, a = f.getAttribute('action') || '';
+		if (/(^|\/)offline(\?|$)/.test(a)) {
+			e.preventDefault(); e.stopPropagation();
+			var m = f.querySelector('.hma-preview-note');
+			if (!m) { m = document.createElement('p'); m.className = 'hma-preview-note'; m.style.cssText = 'grid-column:1/-1;margin:12px 0 0;padding:12px 14px;border-radius:12px;background:#FFF6D6;color:#6B5400;font-weight:600'; f.appendChild(m); }
+			m.textContent = 'This is a preview of the new design. Sign-up, sign-in and payments work on the real website.';
+		}
+	}, true);
+})();

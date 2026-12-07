@@ -1,0 +1,287 @@
+.stm-elementor_listings_carousel {
+    max-width: 1140px;
+    margin: 0 auto;
+}
+
+.stm-elementor_listings_carousel .swiper-container:not(.swiper-container-initialized) > .swiper-wrapper {
+    overflow: visible;
+}
+
+.stm-elementor_listings_carousel .colored-separator {
+    margin-bottom: 35px;
+    text-align: center;
+}
+
+.stm-elementor_listings_carousel .title {
+    position: relative;
+    padding: 0 130px;
+    margin-bottom: 16px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 36px;
+    line-height: normal;
+    min-height: 20px;
+}
+
+@media (max-width: 767px) {
+    .stm-elementor_listings_carousel .title {
+        padding: 0;
+    }
+}
+
+.stm-elementor_listings_carousel .title .all-listings {
+    margin: 15px 0 35px;
+    position: relative;
+    font-size: 13px;
+    font-weight: 400;
+    text-transform: uppercase;
+    text-decoration: none !important;
+    display: flex;
+    align-items: center;
+}
+
+@media (min-width: 768px) {
+    .stm-elementor_listings_carousel .title .all-listings {
+        position: absolute;
+        top: 14px;
+        right: 0;
+        margin: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .stm-elementor_listings_carousel .title .all-listings {
+        width: 100%;
+        justify-content: center;
+    }
+}
+
+.stm-elementor_listings_carousel .title .all-listings > i {
+    vertical-align: top;
+    margin-right: 3px;
+    font-size: 19px;
+}
+
+.stm-elementor_listings_carousel .title .all-listings .lt-blue {
+    vertical-align: top;
+}
+
+.stm-elementor_listings_carousel .car-subtitle {
+    color: #ffffff;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.stm-elementor_listings_carousel .listing-car-items .listing-car-item .car-title {
+    font-size: 16px;
+    font-weight: 700;
+}
+
+@media (max-width: 767px) {
+    .stm-elementor_listings_carousel .listing-car-items .listing-car-item .car-title {
+        display: inline;
+        font-size: 14px;
+    }
+}
+
+.stm-elementor_listings_carousel .image {
+    position: relative;
+    width: 100%;
+}
+
+.stm-elementor_listings_carousel .image img {
+    height: 190px;
+    width: 100%;
+    -o-object-fit: cover;
+    object-fit: cover;
+}
+
+.stm-elementor_listings_carousel .sell-online-wrap .normal-price {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.stm-elementor_listings_carousel .sell-online-wrap .normal-price .normal_font {
+    font-size: 10px;
+    font-weight: 600;
+    color: #ffffff;
+    line-height: 12px;
+    margin: 0;
+    padding: 0;
+    opacity: 0.7;
+}
+
+.stm-elementor_listings_carousel .sell-online-wrap .normal-price .heading-font {
+    line-height: 16px;
+    margin: 5px 0 0;
+    color: #ffffff;
+}
+
+.stm-elementor_listings_carousel .listing-car-items-units .listing-car-items .dp-in .listing-car-item {
+    float: none;
+}
+
+.stm-elementor_listings_carousel.style_2 .price {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+}
+
+.stm-elementor_listings_carousel.style_2 .car-subtitle {
+    color: #2c313e;
+}
+
+.stm-elementor_listings_carousel.style_2 .car-title {
+    color: #2c313e;
+    margin-top: 6px;
+}
+
+.stm-elementor_listings_carousel.style_2 .listing-car-item-meta {
+    background: #ffffff;
+    padding-bottom: 23px;
+}
+
+.stm-elementor_listings_carousel.style_2 .listing-car-item-meta .car-meta-top {
+    padding-bottom: 19px;
+    border-color: #2c313e;
+}
+
+.stm-elementor_listings_carousel.style_2 .listing-car-item-meta .car-meta-bottom ul li {
+    max-width: 32%;
+    margin-top: 19px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    margin-right: 20px !important;
+}
+
+.stm-elementor_listings_carousel.style_2 .listing-car-item-meta .car-meta-bottom ul li:nth-child(3n) {
+    margin-right: 0 !important;
+}
+
+.stm-elementor_listings_carousel.style_2 .listing-car-item-meta .car-meta-bottom ul li i {
+    color: #2c313e;
+}
+
+.stm-elementor_listings_carousel.style_2 .listing-car-item-meta .car-meta-bottom ul li span {
+    color: #2c313e;
+}
+
+@media (max-width: 767px) {
+    .stm-elementor_listings_carousel .listing-cars-carousel.listing-car-items .listing-car-item .listing-car-item-inner {
+        max-width: 100%;
+    }
+}
+
+@media (max-width: 767px) {
+    .stm-elementor_listings_carousel.style_1 .listing-cars-carousel.listing-car-items .listing-car-item .listing-car-item-meta .car-meta-top {
+        display: flex;
+    }
+
+    .stm-elementor_listings_carousel.style_1 .listing-cars-carousel.listing-car-items .listing-car-item .listing-car-item-meta .car-meta-top .price {
+        flex-shrink: 0;
+        align-self: center;
+        order: 2;
+    }
+
+    .stm-elementor_listings_carousel.style_1 .listing-cars-carousel.listing-car-items .listing-car-item .listing-car-item-meta .car-meta-top .car-title {
+        padding-top: 0;
+        margin-top: 0;
+        flex-grow: 1;
+        display: flex;
+        align-items: center;
+    }
+}
+
+.stm-elementor_listings_carousel .stm-swiper-controls {
+    display: flex;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.stm-elementor_listings_carousel .stm-swiper-controls .swiper-pagination {
+    position: relative;
+    margin: 9px 15px;
+    width: -moz-fit-content;
+    width: fit-content;
+    bottom: unset;
+}
+
+.stm-elementor_listings_carousel .stm-swiper-controls .swiper-pagination span {
+    margin-right: 7px;
+}
+
+.stm-elementor_listings_carousel .stm-swiper-controls .swiper-pagination span.swiper-pagination-bullet-active {
+    background: #6c98e1;
+}
+
+.stm-elementor_listings_carousel .stm-swiper-controls .swiper-pagination span:last-child {
+    margin-right: 0;
+}
+
+.stm-elementor_listings_carousel .stm-swiper-controls .stm-swiper-next,
+.stm-elementor_listings_carousel .stm-swiper-controls .stm-swiper-prev {
+    display: inline-block;
+    vertical-align: middle;
+    font-size: 30px;
+    padding: 5px 15px;
+    color: #888;
+}
+
+.stm-elementor_listings_carousel .stm-swiper-controls .stm-swiper-next:hover,
+.stm-elementor_listings_carousel .stm-swiper-controls .stm-swiper-prev:hover {
+    cursor: pointer;
+    color: #6c98e1;
+}
+
+@media (max-width: 767px) {
+    .elementor-section-stretched .stm-elementor_listings_carousel {
+        padding-right: 30px;
+        padding-left: 30px;
+    }
+}
+
+.stm-hoverable-interactive-galleries .stm-elementor_listings_carousel .interactive-hoverable {
+    min-width: 350px;
+    min-height: 195px;
+}
+
+.stm-hoverable-interactive-galleries .stm-elementor_listings_carousel .interactive-hoverable .hoverable-wrap {
+    z-index: 1;
+}
+
+.stm-hoverable-interactive-galleries .stm-elementor_listings_carousel .items-per-view-4 .interactive-hoverable {
+    min-width: 280px;
+    min-height: 160px;
+}
+
+.stm-hoverable-interactive-galleries .stm-elementor_listings_carousel .listing-car-item-inner a.rmv_txt_drctn:hover {
+    opacity: unset;
+}
+
+.stm-hoverable-interactive-galleries .stm-elementor_listings_carousel .listing-car-item-inner a.rmv_txt_drctn:hover .image:before {
+    background: transparent;
+}
+
+.stm-hoverable-interactive-galleries .stm-elementor_listings_carousel .price {
+    z-index: 1;
+}
+
+@media (max-width: 767px) {
+    .stm-hoverable-interactive-galleries .stm-elementor_listings_carousel .price {
+        float: right;
+    }
+
+    .stm-hoverable-interactive-galleries .stm-elementor_listings_carousel .price .sale-price {
+        font-size: 13px;
+    }
+
+    .stm-hoverable-interactive-galleries .stm-elementor_listings_carousel .price .regular-price {
+        font-size: 13px;
+    }
+}
+
+.stm-hoverable-interactive-galleries.stm-template-aircrafts .stm-elementor_listings_carousel .image:before {
+    display: none !important;
+}

@@ -1,0 +1,26 @@
+.stm-single-listing-map__element {
+    width: 100%;
+    height: 253px;
+}
+
+.stm-single-listing-map__address {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.stm-single-listing-map__address svg, .stm-single-listing-map__address i {
+    width: 16px;
+    height: 16px;
+    font-size: 13px;
+    margin-right: 1em;
+}
+
+.stm-single-listing-map__address + .stm-single-listing-map__element {
+    margin-top: 1.5em;
+}
+
+.stm-single-listing-map__address_text {
+    flex: 1;
+}
