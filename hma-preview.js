@@ -82,8 +82,12 @@
 			box.innerHTML = '<div class="hma-pv-inv"><p class="hma-pv-inv__count"><b>' + hits.length + '</b> ' + (hits.length === 1 ? 'car matches' : 'cars match') + '</p>' +
 				(hits.length ? '<div class="hma-s__results is-grid hma-pv-inv__grid">' + hits.map(function (c) {
 					return '<a class="hma-s__item hma-cc" href="' + esc(abs(c.url)) + '">' + (c.img ? '<img src="' + esc(abs(c.img)) + '" alt="" loading="lazy">' : '<span class="hma-s__noimg"></span>') +
-						'<span class="hma-s__txt"><b>' + esc(c.title) + '</b><small>' + esc(c.meta) + '</small></span><span class="hma-cc__foot"><span class="hma-s__price">' + esc(convert(c.price)) + '</span><span class="hma-cc__btn">View Details</span></span></a>';
+						'<span class="hma-s__txt"><b>' + esc(c.title) + '</b><small>' + esc(c.meta) + '</small></span><span class="hma-cc__foot"><span class="hma-s__price">' + esc(convert(c.price)) + '</span>' + (c.book ? '<span class="hma-cc__btn hma-pv-book" role="link" tabindex="0" data-book="' + esc(abs(c.book)) + '">Book this car</span>' : '<span class="hma-cc__btn">View Details</span>') + '</span></a>';
 				}).join('') + '</div>' : '<p class="hma-s__empty">No cars match this choice yet. <a href="' + esc(BASE) + 'inventory/">Show all cars</a></p>') + '</div>';
+			// the theme's own list code had fixed this area's height (only 22 px showed on phones): let it grow with the cars
+			for (var up = box, n = 0; up && up !== document.body && n < 6; up = up.parentElement, n++) { up.style.height = 'auto'; up.style.maxHeight = 'none'; up.style.minHeight = '0'; if (getComputedStyle(up).overflow !== 'visible') { up.style.overflow = 'visible'; } }
+			box.addEventListener('click', function (e) { var b = e.target.closest('[data-book]'); if (b) { e.preventDefault(); e.stopPropagation(); location.href = b.getAttribute('data-book'); } });
+			box.addEventListener('keydown', function (e) { var b = e.target.closest('[data-book]'); if (b && e.key === 'Enter') { e.preventDefault(); location.href = b.getAttribute('data-book'); } });
 			document.querySelectorAll('.stm_ajax_pagination, .stm-blog-pagination, .page-numbers, .stm-listing-pagination').forEach(function (e) { e.style.display = 'none'; });
 			document.querySelectorAll('.hma-inv-pills a, .hma-inv-chips a').forEach(function (a) {
 				var u = new URL(a.getAttribute('href'), location.href).searchParams, on;
@@ -93,7 +97,7 @@
 			document.querySelectorAll('h1,h2,h3,h4,span,div').forEach(function (e) { if (e.childNodes.length === 1 && e.firstChild.nodeType === 3 && /^\s*\d+\s+matches\s*$/i.test(e.textContent)) { e.textContent = hits.length + ' matches'; } });
 		});
 		var st = document.createElement('style');
-		st.textContent = '.hma-pv-inv__count{margin:0 0 14px;font-size:15px;color:#334155}.hma-pv-inv__grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}';
+		st.textContent = '.hma-pv-inv__count{margin:0 0 14px;font-size:15px;color:#334155}.hma-pv-inv__grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}.hma-pv-inv__grid{position:static!important;max-height:none!important;height:auto!important;overflow:visible!important;box-shadow:none!important;background:none!important;border:0!important;padding:0!important;margin:0!important;width:100%!important;inset:auto!important}.hma-pv-inv{display:block!important;height:auto!important;width:100%}.hma-pv-inv__grid .hma-cc{height:auto!important}.hma-pv-inv__grid .hma-cc img{width:100%;aspect-ratio:16/10;object-fit:cover}.hma-pv-book{display:inline-flex!important;align-items:center;justify-content:center;background:linear-gradient(135deg,#22C55E,#15803D)!important;color:#fff!important;border-radius:12px;padding:10px 16px!important;font-weight:800;cursor:pointer}@media (max-width:600px){.hma-pv-inv__grid{grid-template-columns:1fr!important}.hma-pv-inv__grid .hma-cc .hma-s__txt b{font-size:17px}.hma-pv-inv__grid .hma-cc__foot{display:flex;flex-direction:column;align-items:stretch;gap:10px}.hma-pv-book{width:100%;padding:13px 16px!important;font-size:16px}}';
 		document.head.appendChild(st);
 	});
 	document.addEventListener('submit', function (e) {
