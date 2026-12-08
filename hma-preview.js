@@ -89,9 +89,27 @@
 			box.addEventListener('click', function (e) { var b = e.target.closest('[data-book]'); if (b) { e.preventDefault(); e.stopPropagation(); location.href = b.getAttribute('data-book'); } });
 			box.addEventListener('keydown', function (e) { var b = e.target.closest('[data-book]'); if (b && e.key === 'Enter') { e.preventDefault(); location.href = b.getAttribute('data-book'); } });
 			document.querySelectorAll('.stm_ajax_pagination, .stm-blog-pagination, .page-numbers, .stm-listing-pagination').forEach(function (e) { e.style.display = 'none'; });
+			// Owner (2026-12-08): the 7 body-type tabs follow All cars / New / Used – counts and links
+			// for the chosen tab only (e.g. on "New": new SUVs, new sedans …), biggest 7 shown.
+			var chips = document.querySelector('.hma-inv-chips');
+			if (chips) {
+				var names = {}, per = {}, order = [];
+				chips.querySelectorAll('a').forEach(function (a) { var s = new URL(a.getAttribute('href'), location.href).searchParams.get('body'); if (s) { names[s] = a.firstChild.nodeValue.trim(); } });
+				list.forEach(function (c) {
+					if (f.cn && !has(c.cn || c.cond, f.cn)) { return; }
+					(Array.isArray(c.bd) ? c.bd : (c.bd ? [c.bd] : [])).forEach(function (b) { if (!per[b]) { per[b] = 0; order.push(b); } per[b]++; });
+				});
+				order.sort(function (a, b) { return per[b] - per[a]; });
+				var inv = new URL(chips.querySelector('a') ? chips.querySelector('a').getAttribute('href') : 'inventory/', location.href);
+				chips.innerHTML = order.slice(0, 7).map(function (b) {
+					var nm = names[b] || b.replace(/-/g, ' ').replace(/\b\w/g, function (x) { return x.toUpperCase(); }).replace(/\bSuv\b/g, 'SUV');
+					var u = new URL(inv.pathname, location.href); if (f.cn) { u.searchParams.set('condition', f.cn); } u.searchParams.set('body', b);
+					return '<a href="' + esc(u.pathname + u.search) + '">' + esc(nm) + ' <span>' + per[b] + '</span></a>';
+				}).join('');
+			}
 			document.querySelectorAll('.hma-inv-pills a, .hma-inv-chips a').forEach(function (a) {
 				var u = new URL(a.getAttribute('href'), location.href).searchParams, on;
-				if (u.get('condition')) { on = u.get('condition') === f.cn && !f.bd; } else if (u.get('body')) { on = u.get('body') === f.bd; } else { on = !f.cn && !f.bd && !f.mk && !f.fu && !f.md && !f.year && !maxp; }
+				if (u.get('body')) { on = u.get('body') === f.bd && (u.get('condition') || null) === (f.cn || null); } else if (u.get('condition')) { on = u.get('condition') === f.cn; } else { on = !f.cn && !f.bd && !f.mk && !f.fu && !f.md && !f.year && !maxp; }
 				a.classList.toggle('is-on', !!on); if (on) { a.setAttribute('aria-current', 'page'); } else { a.removeAttribute('aria-current'); }
 			});
 			document.querySelectorAll('h1,h2,h3,h4,span,div').forEach(function (e) { if (e.childNodes.length === 1 && e.firstChild.nodeType === 3 && /^\s*\d+\s+matches\s*$/i.test(e.textContent)) { e.textContent = hits.length + ' matches'; } });
